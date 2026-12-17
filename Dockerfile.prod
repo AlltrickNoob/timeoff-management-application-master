@@ -1,0 +1,18 @@
+FROM node:14-bullseye
+
+WORKDIR /app
+
+RUN (command -v python3 >/dev/null 2>&1 || (apt-get update && apt-get install -y --no-install-recommends python3)) \
+ && ln -sf "$(command -v python3)" /usr/bin/python
+
+COPY package.json ./
+RUN node -e "const fs=require('fs'),p=JSON.parse(fs.readFileSync('package.json','utf8')); if(p.scripts) delete p.scripts.preinstall; fs.writeFileSync('package.json', JSON.stringify(p,null,2));" \
+ && npm install --production --no-audit --no-fund
+
+COPY . .
+
+ENV NODE_ENV=development
+ENV PORT=3000
+
+EXPOSE 3000
+CMD ["npm", "start"]
